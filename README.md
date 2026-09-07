@@ -1,8 +1,8 @@
 # Liberty Bell Slot Machine Simulator
 
-A Python-based simulation of Charles Fey's late-1890s Liberty Bell machine, one of the earliest automatic-payout, three-reel slot machines.
+A Python-based simulation of Charles Fey’s late-1890s Liberty Bell machine, one of the earliest automatic-payout, three-reel slot machines.
 
-This project recreates the machine's reels, symbols, winning combinations, and payout calculations for educational and historical purposes. It does not accept real money or provide gambling services.
+This project recreates the machine’s reels, symbols, winning combinations, and payout calculations for educational and historical purposes. It does not accept real money or provide gambling services.
 
 ## Features
 
@@ -23,23 +23,23 @@ The project requires Python 3. No external packages are currently required.
 
 Charles August Fey was a German-American engineer and inventor who, along with his business partners, began making slot machines in San Francisco, California, in 1894.
 
-By 1899, Fey had improved upon a design created by one of his partners. He added a coin acceptor and an automatic payout mechanism, eliminating the need for an attendant to accept bets and distribute [...]
+By 1899, Fey had improved upon a design created by one of his partners. He added a coin acceptor and an automatic payout mechanism, eliminating the need for an attendant to accept bets and distribute tickets or tokens for winning combinations.
 
 The machine could now be operated on a bar top or stand and automatically dispense coins or tokens.
 
 ## The 1899 Liberty Bell Slot Machine
 
-Although it was not the first machine of its type, the Liberty Bell significantly influenced the fledgling slot-machine industry. With its spinning reels, symbolic combinations, coin acceptor, lever, [...]
+Although it was not the first machine of its type, the Liberty Bell significantly influenced the fledgling slot-machine industry. With its spinning reels, symbolic combinations, coin acceptor, lever, and automatic payout system, it united the features that people would later recognize as the first “one-armed bandits.”
 
 ## How It Works
 
 ### Walk-Up Play
 
-Imagine that you have traveled back to the dawn of the twentieth century and walked into a saloon, social club, or corner pharmacy. On the counter sits a strange new machine: a cabinet with shiny bras[...]
+Imagine that you have traveled back to the dawn of the twentieth century and walked into a saloon, social club, or corner pharmacy. On the counter sits a strange new machine: a cabinet with shiny metal feet and a card on the front explaining how to play.
 
-You have some change in your pocket, including several nickels. You read the instructions, take a nickel from your pocket, and drop it into the coin slot. You pull the lever toward you with a tick and[...]
+You have some change in your pocket, including several nickels. You read the instructions, take a nickel from your pocket, and drop it into the coin slot. You pull the lever toward you with a ticking clunk, and the three reels begin spinning as the symbols flash by.
 
-The first reel stops with a thunk on the Liberty Bell while the other two continue spinning, building anticipation. The second reel stops on another Liberty Bell. Now only the final reel continues to [...]
+The first reel stops with a thunk on the Liberty Bell while the other two continue spinning, building anticipation. The second reel stops on another Liberty Bell. Now only the final reel continues to spin until—thunk—it stops on a third Liberty Bell.
 
 A bell sounds, and 20 nickels clatter into the tray at the bottom of the cabinet. You have won the largest jackpot on your first spin. It is your lucky day! Care to bet another nickel on another spin?
 
@@ -60,7 +60,9 @@ The 1899 Liberty Bell slot machine was designed with three spinning wheels, whic
 
 Each reel has 10 positions, called stops. Each stop has an equal chance of appearing. This produces:
 
-$$10 \times 10 \times 10 = 1,000$$
+\[
+10 \times 10 \times 10 = 1{,}000
+\]
 
 possible stop combinations.
 
@@ -86,7 +88,7 @@ This table reveals several interesting features:
 
 ### The Payout Rules
 
-Like every game, a slot machine needs rules to determine whether you win and how much you win. In modern gaming terminology, these are the winning combinations and payouts for this version of the Libe[...]
+Like every game, a slot machine needs rules to determine whether you win and how much you win. In modern gaming terminology, these are the winning combinations and payouts for this version of the 1899 Liberty Bell slot machine.
 
 | Combination | Payout (Nickels) |
 | :--- | :---: |
@@ -99,9 +101,9 @@ Like every game, a slot machine needs rules to determine whether you win and how
 
 ## Psychology and the Odds
 
-The Liberty Bell's reel layout produced a combination of frequent small wins, rare large wins, and apparent near misses.
+The Liberty Bell’s reel layout produced a combination of frequent small wins, rare large wins, and apparent near misses.
 
-The machine needed to pay out frequently enough to maintain players' interest while retaining enough of the inserted money to provide a profit for the operator. The payout schedule and symbol dis[...]
+The machine needed to pay out frequently enough to maintain players’ interest while retaining enough of the inserted money to provide a profit for the operator. The payout schedule and symbol distribution accomplished this by creating many small payouts while making the largest prizes relatively rare.
 
 Let us examine the results over 1,000 pulls of the lever:
 
@@ -115,39 +117,43 @@ Let us examine the results over 1,000 pulls of the lever:
 | 2 Horseshoes + Any Other Symbol | 2 | 200 | 2,000 |
 | **Total** |  | **264** | **3,780** |
 
-Across 1,000 pulls, the player can expect to receive one of the listed payouts approximately 264 times. Over 10 pulls, the expected number of winning spins is 2.64, although the actual results of any [...]
+Across 1,000 pulls, the player can expect to receive one of the listed payouts approximately 264 times. Over 10 pulls, the expected number of winning spins is 2.64, although the actual results of any individual session may vary.
 
-The high occurrence of horseshoes on the first two reels—five out of the ten stops on each reel—creates frequent combinations in which the player may appear to be close to a winning result. When t[...]
+The high occurrence of horseshoes on the first two reels—five out of the ten stops on each reel—creates frequent combinations in which the player may appear to be close to a winning result. When a horseshoe appears on one of the first two reels but not the other, or when the final reel stops on a non-winning symbol, the result can feel like a near miss.
 
-The three-Bell jackpot is twice as likely to occur as three Hearts under this reel layout: two combinations per 1,000 spins compared with one. However, the three-Bell payout is 20 nickels, compared wi[...]
+The three-Bell jackpot is twice as likely to occur as three Hearts under this reel layout: two combinations per 1,000 spins compared with one. However, the three-Bell payout is 20 nickels, compared with 16 nickels for three Hearts.
 
 Each spin costs five cents. Over 1,000 spins, the player wagers 5,000 cents and receives an expected payout of 3,780 cents. The machine therefore returns:
 
-$$\text{RTP} = \frac{3,780}{5,000} = 75.6\%$$
+\[
+\frac{3{,}780}{5{,}000} = 75.6\%
+\]
 
 This is the return-to-player, or RTP, rate. The corresponding house edge is:
 
-$$\text{House Edge} = 100\% - \text{RTP} = 100\% - 75.6\% = 24.4\%$$
+\[
+100\% - 75.6\% = 24.4\%
+\]
 
-In other words, the machine retains an expected 1,220 cents (5,000 − 3,780) for every 5,000 cents wagered over a sufficiently large number of plays.
+In other words, the machine retains an expected 1,220 cents for every 5,000 cents wagered over a sufficiently large number of plays.
 
-So, if you won a Liberty Bell jackpot on your very first spin, as our walk-up player did, your best bet would be to put your winnings in your pocket and walk out the door knowing that you had bea[...]
+So, if you won a Liberty Bell jackpot on your very first spin, as our walk-up player did, your best bet would be to put your winnings in your pocket and walk out the door knowing that you had beaten the odds. Or would you feel lucky enough to try for another Liberty Bell jackpot before putting all your winnings back into the machine?
 
 ## The Why
 
 This project began as an effort to find a simple project for learning the Python programming language.
 
-Dating myself, I remember typing a slot-machine program from a book or magazine listing into Microsoft BASIC, running on my family's secondhand Kaypro II CP/M microcomputer sometime in the mid-19[...]
+Dating myself, I remember typing a slot-machine program from a book or magazine listing into Microsoft BASIC, running on my family’s secondhand Kaypro II CP/M microcomputer sometime in the mid-1980s.
 
-To make the project more interesting—and because of the vast amount of information available on the Internet—I fell down the rabbit hole of researching slot machines. I wanted to create a rea[...]
+To make the project more interesting—and because of the vast amount of information available on the Internet—I fell down the rabbit hole of researching slot machines. I wanted to create a realistic game and simulation of one of the earliest one-armed bandits I could find. That research led me to the Wikipedia entry on the Liberty Bell slot machine, designed by Charles Fey.
 
 Drawing on that and other websites, I eventually found enough information to begin the project.
 
-By the time I had learned everything I needed to know about the 1899 Liberty Bell slot machine, however, my learning mission had changed. I had already learned Python through other means. My new [...]
+By the time I had learned everything I needed to know about the 1899 Liberty Bell slot machine, however, my learning mission had changed. I had already learned Python through other means. My new goal was to learn how to set up and use local large language models on my barely capable system: a nine-year-old eighth-generation Intel Core i5-8400 with 32 GB of system RAM and a lowly AMD RX 580 with 8 GB of GDDR5 VRAM.
 
 It works—just barely.
 
-The code in this repository was generated with the assistance of local large language models and then reviewed, modified, and improved by a human. I wanted to see how far I could get with this mo[...]
+The code in this repository was generated with the assistance of local large language models and then reviewed, modified, and improved by a human. I wanted to see how far I could get with this modest hardware.
 
 ## Credits
 
