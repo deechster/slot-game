@@ -23,23 +23,23 @@ The project requires Python 3. No external packages are currently required.
 
 Charles August Fey was a German-American engineer and inventor who, along with his business partners, began making slot machines in San Francisco, California, in 1894.
 
-By 1899, Fey had improved upon a design created by one of his partners. He added a coin acceptor and an automatic payout mechanism, eliminating the need for an attendant to accept bets and distribute winnings.
+By 1899, Fey had improved upon a design created by one of his partners. He added a coin acceptor and an automatic payout mechanism, eliminating the need for an attendant to accept bets and distribute [...]
 
 The machine could now be operated on a bar top or stand and automatically dispense coins or tokens.
 
 ## The 1899 Liberty Bell Slot Machine
 
-Although it was not the first machine of its type, the Liberty Bell significantly influenced the fledgling slot-machine industry. With its spinning reels, symbolic combinations, coin acceptor, lever, and automatic payout mechanism, it set the template for future slot machines.
+Although it was not the first machine of its type, the Liberty Bell significantly influenced the fledgling slot-machine industry. With its spinning reels, symbolic combinations, coin acceptor, lever, [...]
 
 ## How It Works
 
 ### Walk-Up Play
 
-Imagine that you have traveled back to the dawn of the twentieth century and walked into a saloon, social club, or corner pharmacy. On the counter sits a strange new machine: a cabinet with shiny brass and wood.
+Imagine that you have traveled back to the dawn of the twentieth century and walked into a saloon, social club, or corner pharmacy. On the counter sits a strange new machine: a cabinet with shiny bras[...]
 
-You have some change in your pocket, including several nickels. You read the instructions, take a nickel from your pocket, and drop it into the coin slot. You pull the lever toward you with a tick and release it. The three reels begin to spin rapidly, their symbols becoming a blur.
+You have some change in your pocket, including several nickels. You read the instructions, take a nickel from your pocket, and drop it into the coin slot. You pull the lever toward you with a tick and[...]
 
-The first reel stops with a thunk on the Liberty Bell while the other two continue spinning, building anticipation. The second reel stops on another Liberty Bell. Now only the final reel continues to spin.
+The first reel stops with a thunk on the Liberty Bell while the other two continue spinning, building anticipation. The second reel stops on another Liberty Bell. Now only the final reel continues to [...]
 
 A bell sounds, and 20 nickels clatter into the tray at the bottom of the cabinet. You have won the largest jackpot on your first spin. It is your lucky day! Care to bet another nickel on another spin?
 
@@ -86,7 +86,7 @@ This table reveals several interesting features:
 
 ### The Payout Rules
 
-Like every game, a slot machine needs rules to determine whether you win and how much you win. In modern gaming terminology, these are the winning combinations and payouts for this version of the Liberty Bell.
+Like every game, a slot machine needs rules to determine whether you win and how much you win. In modern gaming terminology, these are the winning combinations and payouts for this version of the Libe[...]
 
 | Combination | Payout (Nickels) |
 | :--- | :---: |
@@ -101,7 +101,7 @@ Like every game, a slot machine needs rules to determine whether you win and how
 
 The Liberty Bell's reel layout produced a combination of frequent small wins, rare large wins, and apparent near misses.
 
-The machine needed to pay out frequently enough to maintain players' interest while retaining enough of the inserted money to provide a profit for the operator. The payout schedule and symbol distribution were carefully balanced to achieve this.
+The machine needed to pay out frequently enough to maintain players' interest while retaining enough of the inserted money to provide a profit for the operator. The payout schedule and symbol dis[...]
 
 Let us examine the results over 1,000 pulls of the lever:
 
@@ -115,11 +115,11 @@ Let us examine the results over 1,000 pulls of the lever:
 | 2 Horseshoes + Any Other Symbol | 2 | 200 | 2,000 |
 | **Total** |  | **264** | **3,780** |
 
-Across 1,000 pulls, the player can expect to receive one of the listed payouts approximately 264 times. Over 10 pulls, the expected number of winning spins is 2.64, although the actual results of any individual session will vary.
+Across 1,000 pulls, the player can expect to receive one of the listed payouts approximately 264 times. Over 10 pulls, the expected number of winning spins is 2.64, although the actual results of any [...]
 
-The high occurrence of horseshoes on the first two reels—five out of the ten stops on each reel—creates frequent combinations in which the player may appear to be close to a winning result. When two horseshoes align but the third reel shows a different symbol, the player loses. This creates the illusion of a near miss and encourages continued play.
+The high occurrence of horseshoes on the first two reels—five out of the ten stops on each reel—creates frequent combinations in which the player may appear to be close to a winning result. When t[...]
 
-The three-Bell jackpot is twice as likely to occur as three Hearts under this reel layout: two combinations per 1,000 spins compared with one. However, the three-Bell payout is 20 nickels, compared with 16 for three Hearts. The rarer combination provides a larger payout to create excitement.
+The three-Bell jackpot is twice as likely to occur as three Hearts under this reel layout: two combinations per 1,000 spins compared with one. However, the three-Bell payout is 20 nickels, compared wi[...]
 
 Each spin costs five cents. Over 1,000 spins, the player wagers 5,000 cents and receives an expected payout of 3,780 cents. The machine therefore returns:
 
@@ -127,27 +127,27 @@ $$\text{RTP} = \frac{3,780}{5,000} = 75.6\%$$
 
 This is the return-to-player, or RTP, rate. The corresponding house edge is:
 
-$$\text{House Edge} = 100\% - 75.6\% = 24.4\%$$
+$$\text{House Edge} = 100\% - \text{RTP} = 100\% - 75.6\% = 24.4\%$$
 
 In other words, the machine retains an expected 1,220 cents (5,000 − 3,780) for every 5,000 cents wagered over a sufficiently large number of plays.
 
-So, if you won a Liberty Bell jackpot on your very first spin, as our walk-up player did, your best bet would be to put your winnings in your pocket and walk out the door knowing that you had beaten the odds.
+So, if you won a Liberty Bell jackpot on your very first spin, as our walk-up player did, your best bet would be to put your winnings in your pocket and walk out the door knowing that you had bea[...]
 
 ## The Why
 
 This project began as an effort to find a simple project for learning the Python programming language.
 
-Dating myself, I remember typing a slot-machine program from a book or magazine listing into Microsoft BASIC, running on my family's secondhand Kaypro II CP/M microcomputer sometime in the mid-1980s. The program ran to about 20 or 30 lines of code.
+Dating myself, I remember typing a slot-machine program from a book or magazine listing into Microsoft BASIC, running on my family's secondhand Kaypro II CP/M microcomputer sometime in the mid-19[...]
 
-To make the project more interesting—and because of the vast amount of information available on the Internet—I fell down the rabbit hole of researching slot machines. I wanted to create a realistic simulator that accurately modeled the 1899 Liberty Bell machine.
+To make the project more interesting—and because of the vast amount of information available on the Internet—I fell down the rabbit hole of researching slot machines. I wanted to create a rea[...]
 
 Drawing on that and other websites, I eventually found enough information to begin the project.
 
-By the time I had learned everything I needed to know about the 1899 Liberty Bell slot machine, however, my learning mission had changed. I had already learned Python through other means. My new goal became to create a comprehensive educational resource that combined historical information with a working simulator.
+By the time I had learned everything I needed to know about the 1899 Liberty Bell slot machine, however, my learning mission had changed. I had already learned Python through other means. My new [...]
 
 It works—just barely.
 
-The code in this repository was generated with the assistance of local large language models and then reviewed, modified, and improved by a human. I wanted to see how far I could get with this modern tooling.
+The code in this repository was generated with the assistance of local large language models and then reviewed, modified, and improved by a human. I wanted to see how far I could get with this mo[...]
 
 ## Credits
 
