@@ -19,6 +19,8 @@ Clone this repository and follow the instructions provided with the project to r
 
 The project requires Python 3. No external packages are currently required.
 
+**NOTE:** *This project is still very much under construction and not ready for intallation or use by casual users. I will update this section when it becomes ready for wider sharing.*
+
 ## Charles Fey
 
 Charles August Fey was a German-American engineer and inventor who, along with his business partners, began making slot machines in San Francisco, California, in 1894.
@@ -60,9 +62,9 @@ The 1899 Liberty Bell slot machine was designed with three spinning wheels, whic
 
 Each reel has 10 positions, called stops. Each stop has an equal chance of appearing. This produces:
 
-\[
+$$
 10 \times 10 \times 10 = 1{,}000
-\]
+$$
 
 possible stop combinations.
 
@@ -125,15 +127,15 @@ The three-Bell jackpot is twice as likely to occur as three Hearts under this re
 
 Each spin costs five cents. Over 1,000 spins, the player wagers 5,000 cents and receives an expected payout of 3,780 cents. The machine therefore returns:
 
-\[
-\frac{3{,}780}{5{,}000} = 75.6\%
-\]
+$$
+\frac{3{,}780}{5{,}000} = 75.6%\
+$$
 
 This is the return-to-player, or RTP, rate. The corresponding house edge is:
 
-\[
-100\% - 75.6\% = 24.4\%
-\]
+$$
+100 - 75.6 = 24.4\%\
+$$
 
 In other words, the machine retains an expected 1,220 cents for every 5,000 cents wagered over a sufficiently large number of plays.
 
