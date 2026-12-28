@@ -19,7 +19,7 @@ Clone this repository and follow the instructions provided with the project to r
 
 The project requires Python 3. No external packages are currently required.
 
-**NOTE:** *This project is still very much under construction and not ready for intallation or use by casual users. I will update this section when it becomes ready for wider sharing.*
+**NOTE:** *This project is still very much under construction and not ready for installation or use by casual users. I will update this section when it becomes ready for wider sharing.*
 
 ## Charles Fey
 
@@ -90,7 +90,7 @@ This table reveals several interesting features:
 
 ### The Payout Rules
 
-Like every game, a slot machine needs rules to determine whether you win and how much you win. In modern gaming terminology, these are the winning combinations and payouts for this version of the 1899 Liberty Bell slot machine.
+Like every game, a slot machine needs rules to determine whether you win and how much you win. Each spin costs 1 nickel (5¢). In modern gaming terminology, these are the winning combinations and payouts for this version of the 1899 Liberty Bell slot machine.
 
 | Combination | Payout (Nickels) |
 | :--- | :---: |
@@ -98,8 +98,8 @@ Like every game, a slot machine needs rules to determine whether you win and how
 | 3 Hearts | 16 |
 | 3 Diamonds | 12 |
 | 3 Spades | 8 |
-| 2 Horseshoes + 1 Star | 4 |
-| 2 Horseshoes + Any Other Symbol | 2 |
+| 2 Horseshoes (Reels 1 & 2) + 1 Star | 4 |
+| 2 Horseshoes (Reels 1 & 2) + Any Other Symbol | 2 |
 
 ## Psychology and the Odds
 
@@ -107,17 +107,17 @@ The Liberty Bell’s reel layout produced a combination of frequent small wins, 
 
 The machine needed to pay out frequently enough to maintain players’ interest while retaining enough of the inserted money to provide a profit for the operator. The payout schedule and symbol distribution accomplished this by creating many small payouts while making the largest prizes relatively rare.
 
-Let us examine the results over 1,000 pulls of the lever:
+Let us examine the results over 1,000 pulls of the lever (at 1 nickel, or 5¢, per pull):
 
-| Combination | Payout (Nickels) | Hits / 1,000 Pulls | Total Value (Cents) |
-| :--- | :---: | :---: | :---: |
-| 3 Bells | 20 | 2 | 200 |
-| 3 Hearts | 16 | 1 | 80 |
-| 3 Diamonds | 12 | 3 | 180 |
-| 3 Spades | 8 | 8 | 320 |
-| 2 Horseshoes + 1 Star | 4 | 50 | 1,000 |
-| 2 Horseshoes + Any Other Symbol | 2 | 200 | 2,000 |
-| **Total** |  | **264** | **3,780** |
+| Combination | Payout (Nickels) | Hits / 1,000 Pulls | Total Value (Nickels) | Total Value (Cents) |
+| :--- | :---: | :---: | :---: | :---: |
+| 3 Bells | 20 | 2 | 40 | 200 |
+| 3 Hearts | 16 | 1 | 16 | 80 |
+| 3 Diamonds | 12 | 3 | 36 | 180 |
+| 3 Spades | 8 | 8 | 64 | 320 |
+| 2 Horseshoes (Reels 1 & 2) + 1 Star | 4 | 50 | 200 | 1,000 |
+| 2 Horseshoes (Reels 1 & 2) + Any Other Symbol | 2 | 200 | 400 | 2,000 |
+| **Total** |  | **264** | **756** | **3,780** |
 
 Across 1,000 pulls, the player can expect to receive one of the listed payouts approximately 264 times. Over 10 pulls, the expected number of winning spins is 2.64, although the actual results of any individual session may vary.
 
@@ -125,16 +125,16 @@ The high occurrence of horseshoes on the first two reels—five out of the ten s
 
 The three-Bell jackpot is twice as likely to occur as three Hearts under this reel layout: two combinations per 1,000 spins compared with one. However, the three-Bell payout is 20 nickels, compared with 16 nickels for three Hearts.
 
-Each spin costs five cents. Over 1,000 spins, the player wagers 5,000 cents and receives an expected payout of 3,780 cents. The machine therefore returns:
+Each spin costs five cents (1 nickel). Over 1,000 spins, the player wagers 5,000 cents and receives an expected payout of 3,780 cents. The machine therefore returns:
 
 $$
-\frac{3{,}780}{5{,}000} = 75.6%\
+\frac{3{,}780}{5{,}000} = 75.6\%
 $$
 
 This is the return-to-player, or RTP, rate. The corresponding house edge is:
 
 $$
-100 - 75.6 = 24.4\%\
+100 - 75.6 = 24.4\%
 $$
 
 In other words, the machine retains an expected 1,220 cents for every 5,000 cents wagered over a sufficiently large number of plays.
