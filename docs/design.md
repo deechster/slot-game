@@ -105,9 +105,9 @@ src/liberty_bell/
 - [x] Add exhaustive `pytest` tests verifying all 1,000 stop combinations match the paytable
 
 ### Phase 3: Exact Odds & Simulation Analysis
-- [ ] Implement exact combinatorial analysis (`itertools.product`) in `analysis.py`
-- [ ] Implement Monte Carlo simulation runner with optional seed for reproducible runs
-- [ ] Add `pytest` tests confirming exact RTP ($75.6\%$), hit frequency ($26.4\%$), and payout totals (756 nickels / 3,780¢)
+- [x] Implement exact combinatorial analysis (`itertools.product`) in `analysis.py`
+- [x] Implement Monte Carlo simulation runner with optional seed for reproducible runs
+- [x] Add `pytest` tests confirming exact RTP ($75.6\%$), hit frequency ($26.4\%$), and payout totals (756 nickels / 3,780¢)
 
 ### Phase 4: Command-Line Interface
 - [ ] Implement interactive walk-up play (20-nickel stake, 1-nickel bet, Enter/Space to spin, `Q` to quit, session win/loss summary)

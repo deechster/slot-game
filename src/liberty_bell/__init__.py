@@ -1,5 +1,6 @@
 """Charles Fey's 1899 Liberty Bell slot machine simulator."""
 
+from liberty_bell.analysis import AnalysisSummary, exact_analysis, simulate_spins
 from liberty_bell.engine import (
     PayoutResult,
     SlotSession,
@@ -22,6 +23,7 @@ from liberty_bell.machine import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "AnalysisSummary",
     "BET_COST_NICKELS",
     "DEFAULT_STARTING_NICKELS",
     "NICKEL_VALUE_CENTS",
@@ -36,5 +38,7 @@ __all__ = [
     "Symbol",
     "__version__",
     "evaluate_payout",
+    "exact_analysis",
+    "simulate_spins",
     "spin",
 ]
