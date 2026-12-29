@@ -1,0 +1,27 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Packaging and build artifacts
+dist/
+build/
+*.egg-info/
+
+# Testing, coverage, and linting caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editors and OS files
+.zed/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
