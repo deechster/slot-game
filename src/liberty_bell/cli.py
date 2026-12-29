@@ -1,0 +1,239 @@
+"""Command-line interface for the 1899 Liberty Bell slot machine simulator."""
+
+import argparse
+import random
+import time
+from collections.abc import Sequence
+
+from liberty_bell.analysis import AnalysisSummary, exact_analysis, simulate_spins
+from liberty_bell.engine import SlotSession
+from liberty_bell.machine import (
+    BET_COST_NICKELS,
+    DEFAULT_STARTING_NICKELS,
+    NICKEL_VALUE_CENTS,
+    SYMBOL_DISPLAY,
+    Symbol,
+)
+
+TITLE_WIDTH = 62
+OUTCOME_ORDER = (
+    "3 Liberty Bells",
+    "3 Hearts",
+    "3 Diamonds",
+    "3 Spades",
+    "2 Horseshoes + 1 Star",
+    "2 Horseshoes + Any Other Symbol",
+    "No win",
+)
+
+
+def _format_symbol(symbol: Symbol, *, plain: bool) -> str:
+    return symbol.value if plain else SYMBOL_DISPLAY[symbol]
+
+
+def _format_dollars(nickels: int) -> str:
+    return f"${(nickels * NICKEL_VALUE_CENTS) / 100:.2f}"
+
+
+def _positive_int(raw: str) -> int:
+    value = int(raw)
+    if value <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return value
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build the command-line argument parser."""
+    parser = argparse.ArgumentParser(
+        prog="liberty-bell",
+        description="Simulate Charles Fey's 1899 Liberty Bell slot machine.",
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--analyze",
+        action="store_true",
+        help="Print exact statistics across all 1,000 reel combinations.",
+    )
+    mode.add_argument(
+        "--simulate",
+        type=_positive_int,
+        metavar="N",
+        help="Run a Monte Carlo simulation of N spins and print statistics.",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Optional RNG seed for reproducible simulations or gameplay.",
+    )
+    parser.add_argument(
+        "--stake",
+        type=_positive_int,
+        default=DEFAULT_STARTING_NICKELS,
+        metavar="NICKELS",
+        help=(
+            f"Starting bankroll in nickels for interactive play "
+            f"(default: {DEFAULT_STARTING_NICKELS})."
+        ),
+    )
+    parser.add_argument(
+        "--no-delay",
+        action="store_true",
+        help="Disable reel-stop animation delays during interactive play.",
+    )
+    parser.add_argument(
+        "--plain",
+        action="store_true",
+        help="Use plain ASCII symbol names instead of emojis.",
+    )
+    return parser
+
+
+def format_summary(summary: AnalysisSummary, title: str) -> str:
+    """Format an AnalysisSummary as a human-readable report."""
+    lines = [
+        "=" * TITLE_WIDTH,
+        title,
+        "=" * TITLE_WIDTH,
+        f"Spins:            {summary.total_spins:,}",
+        f"Winning spins:    {summary.winning_spins:,} ({summary.hit_frequency:.2%})",
+        (
+            f"Total wagered:    {summary.total_wagered_nickels:,} nickels "
+            f"({summary.total_wagered_cents:,}¢)"
+        ),
+        (
+            f"Total won:        {summary.total_won_nickels:,} nickels "
+            f"({summary.total_won_cents:,}¢)"
+        ),
+        f"RTP:              {summary.rtp:.2%}",
+        f"House edge:       {summary.house_edge:.2%}",
+        f"Expected value:   {summary.expected_value_nickels:.4f} nickels / spin",
+        f"Std. deviation:   {summary.std_dev_nickels:.4f} nickels / spin",
+        "",
+        f"{'Outcome':<33} {'Hits':>10} {'Share':>9}",
+        "-" * 54,
+    ]
+    for label in OUTCOME_ORDER:
+        hits = summary.outcome_counts.get(label, 0)
+        share = hits / summary.total_spins
+        lines.append(f"{label:<33} {hits:>10,} {share:>8.2%}")
+    return "\n".join(lines)
+
+
+def _print_session_summary(session: SlotSession) -> None:
+    print()
+    print("=" * TITLE_WIDTH)
+    print(f"Spins played:  {session.spins_played}")
+    print(
+        f"Total wagered: {session.total_wagered_nickels} nickels "
+        f"({_format_dollars(session.total_wagered_nickels)})"
+    )
+    print(
+        f"Total won:     {session.total_won_nickels} nickels "
+        f"({_format_dollars(session.total_won_nickels)})"
+    )
+    print(
+        f"Final balance: {session.balance_nickels} nickels "
+        f"({_format_dollars(session.balance_nickels)})"
+    )
+    net = session.net_nickels
+    if net > 0:
+        print(f"Result:        +{net} nickels profit ({_format_dollars(net)})")
+    elif net < 0:
+        print(f"Result:        {net} nickels loss ({_format_dollars(abs(net))})")
+    else:
+        print("Result:        Broke even.")
+    print("=" * TITLE_WIDTH)
+
+
+def play_interactive(
+    *,
+    starting_nickels: int = DEFAULT_STARTING_NICKELS,
+    seed: int | None = None,
+    no_delay: bool = False,
+    plain: bool = False,
+) -> int:
+    """Run the interactive walk-up CLI slot machine."""
+    rng = random.Random(seed)
+    session = SlotSession(starting_nickels=starting_nickels)
+
+    print("*" * TITLE_WIDTH)
+    print("Charles Fey's 1899 Liberty Bell Slot Machine")
+    print(
+        f"Starting stake: {starting_nickels} nickels "
+        f"({_format_dollars(starting_nickels)})"
+    )
+    print(f"Bet per spin:   {BET_COST_NICKELS} nickel ({NICKEL_VALUE_CENTS}¢)")
+    print("*" * TITLE_WIDTH)
+
+    while session.can_spin():
+        prompt = (
+            f"\n[{session.balance_nickels} nickels left] "
+            "Press Enter/Space to pull the lever, or 'Q' to quit: "
+        )
+        try:
+            raw = input(prompt)
+        except (EOFError, KeyboardInterrupt):
+            print("\nExiting game.")
+            break
+
+        choice = raw.strip().lower()
+        if choice == "q":
+            print("\nYou chose to walk away.")
+            break
+        if choice:
+            print("Invalid input. Press Enter/Space to spin or 'Q' to quit.")
+            continue
+
+        result = session.pull(rng)
+        print("\nPulling the lever...")
+        for index, symbol in enumerate(result.symbols, start=1):
+            if not no_delay:
+                time.sleep(0.45)
+            print(f"  Reel {index}: {_format_symbol(symbol, plain=plain)}")
+
+        payout = result.payout
+        if payout.nickels == 20:
+            print(f"\n*** JACKPOT! {payout.label} — won {payout.nickels} nickels! ***")
+        elif payout.nickels > 0:
+            print(f"\nWIN: {payout.label} — won {payout.nickels} nickels.")
+        else:
+            print("\nNo win this spin. Better luck next time.")
+
+    if not session.can_spin():
+        print("\nOut of nickels — game over!")
+
+    _print_session_summary(session)
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entry point for ``liberty-bell`` and ``python -m liberty_bell``."""
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.analyze:
+        summary = exact_analysis()
+        print(format_summary(summary, "Exact 1899 Liberty Bell Analysis (1,000 stops)"))
+        return 0
+
+    if args.simulate is not None:
+        summary = simulate_spins(args.simulate, seed=args.seed)
+        exact = exact_analysis()
+        title = f"Monte Carlo Simulation ({args.simulate:,} spins)"
+        print(format_summary(summary, title))
+        print()
+        rtp_delta = summary.rtp - exact.rtp
+        hit_delta = summary.hit_frequency - exact.hit_frequency
+        print(
+            f"Delta vs exact RTP: {rtp_delta:+.2%} | "
+            f"Delta vs exact hit rate: {hit_delta:+.2%}"
+        )
+        return 0
+
+    return play_interactive(
+        starting_nickels=args.stake,
+        seed=args.seed,
+        no_delay=args.no_delay,
+        plain=args.plain,
+    )

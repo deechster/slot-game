@@ -110,9 +110,9 @@ src/liberty_bell/
 - [x] Add `pytest` tests confirming exact RTP ($75.6\%$), hit frequency ($26.4\%$), and payout totals (756 nickels / 3,780¢)
 
 ### Phase 4: Command-Line Interface
-- [ ] Implement interactive walk-up play (20-nickel stake, 1-nickel bet, Enter/Space to spin, `Q` to quit, session win/loss summary)
-- [ ] Add `--analyze` and `--simulate N` (plus optional `--seed`) flags with `argparse`
-- [ ] Wire `liberty_bell.__main__` and a `[project.scripts]` console entry point
+- [x] Implement interactive walk-up play (20-nickel stake, 1-nickel bet, Enter/Space to spin, `Q` to quit, session win/loss summary)
+- [x] Add `--analyze` and `--simulate N` (plus optional `--seed`) flags with `argparse`
+- [x] Wire `liberty_bell.__main__` and a `[project.scripts]` console entry point
 
 ### Phase 5: Open-Source Polish
 - [ ] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `ruff` and `pytest`

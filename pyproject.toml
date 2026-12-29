@@ -15,6 +15,9 @@ dependencies = []
 [project.urls]
 Repository = "https://github.com/deechster/slot-game"
 
+[project.scripts]
+liberty-bell = "liberty_bell.cli:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
