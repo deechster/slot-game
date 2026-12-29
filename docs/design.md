@@ -100,9 +100,9 @@ src/liberty_bell/
 - [x] Add `docs/design.md`
 
 ### Phase 2: Core Machine & Payout Engine
-- [ ] Implement explicit 10-stop reel strips and payout rules in `machine.py`
-- [ ] Implement `spin()` (supporting seeded `random.Random`) and `evaluate_payout(r1, r2, r3)` in `engine.py`
-- [ ] Add exhaustive `pytest` tests verifying all 1,000 stop combinations match the paytable
+- [x] Implement explicit 10-stop reel strips and payout rules in `machine.py`
+- [x] Implement `spin()` (supporting seeded `random.Random`) and `evaluate_payout(r1, r2, r3)` in `engine.py`
+- [x] Add exhaustive `pytest` tests verifying all 1,000 stop combinations match the paytable
 
 ### Phase 3: Exact Odds & Simulation Analysis
 - [ ] Implement exact combinatorial analysis (`itertools.product`) in `analysis.py`
