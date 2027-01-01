@@ -15,11 +15,39 @@ This project recreates the machine’s reels, symbols, winning combinations, and
 
 ## Getting Started
 
-Clone this repository and follow the instructions provided with the project to run the simulator.
+The simulator requires **Python 3.12+** and has **zero runtime dependencies**. Development tooling (`pytest` and `ruff`) is managed with [`uv`](https://docs.astral.sh/uv/).
 
-The project requires Python 3. No external packages are currently required.
+```bash
+git clone https://github.com/deechster/slot-game.git
+cd slot-game
+uv sync
+```
 
-**NOTE:** *This project is still very much under construction and not ready for installation or use by casual users. I will update this section when it becomes ready for wider sharing.*
+### Usage
+
+```bash
+# Interactive walk-up play (20 nickels starting stake, 1 nickel per spin)
+uv run liberty-bell
+
+# Exact mathematical analysis across all 1,000 reel combinations
+uv run liberty-bell --analyze
+
+# Reproducible Monte Carlo simulation
+uv run liberty-bell --simulate 10000 --seed 42
+
+# View all options (including --stake, --no-delay, and --plain)
+uv run liberty-bell --help
+```
+
+You can also run it as a module with `uv run python -m liberty_bell`.
+
+### Development Checks
+
+```bash
+uv run pytest -v
+uv run ruff check .
+uv run ruff format --check .
+```
 
 ## Charles Fey
 
