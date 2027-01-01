@@ -1,5 +1,7 @@
 """Charles Fey's 1899 Liberty Bell slot machine simulator."""
 
+from importlib.metadata import version
+
 from liberty_bell.analysis import AnalysisSummary, exact_analysis, simulate_spins
 from liberty_bell.engine import (
     PayoutResult,
@@ -20,7 +22,7 @@ from liberty_bell.machine import (
     Symbol,
 )
 
-__version__ = "0.1.1"
+__version__ = version("liberty-bell")
 
 __all__ = [
     "AnalysisSummary",
