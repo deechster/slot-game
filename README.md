@@ -15,11 +15,39 @@ This project recreates the machine’s reels, symbols, winning combinations, and
 
 ## Getting Started
 
-Clone this repository and follow the instructions provided with the project to run the simulator.
+The simulator requires **Python 3.12+** and has **zero runtime dependencies**. Development tooling (`pytest` and `ruff`) is managed with [`uv`](https://docs.astral.sh/uv/).
 
-The project requires Python 3. No external packages are currently required.
+```bash
+git clone https://github.com/deechster/slot-game.git
+cd slot-game
+uv sync
+```
 
-**NOTE:** *This project is still very much under construction and not ready for installation or use by casual users. I will update this section when it becomes ready for wider sharing.*
+### Usage
+
+```bash
+# Interactive walk-up play (20 nickels starting stake, 1 nickel per spin)
+uv run liberty-bell
+
+# Exact mathematical analysis across all 1,000 reel combinations
+uv run liberty-bell --analyze
+
+# Reproducible Monte Carlo simulation
+uv run liberty-bell --simulate 10000 --seed 42
+
+# View all options (including --stake, --no-delay, and --plain)
+uv run liberty-bell --help
+```
+
+You can also run it as a module with `uv run python -m liberty_bell`.
+
+### Development Checks
+
+```bash
+uv run pytest -v
+uv run ruff check .
+uv run ruff format --check .
+```
 
 ## Charles Fey
 
@@ -153,9 +181,11 @@ Drawing on that and other websites, I eventually found enough information to beg
 
 By the time I had learned everything I needed to know about the 1899 Liberty Bell slot machine, however, my learning mission had changed. I had already learned Python through other means. My new goal was to learn how to set up and use local large language models on my barely capable system: a nine-year-old eighth-generation Intel Core i5-8400 with 32 GB of system RAM and a lowly AMD RX 580 with 8 GB of GDDR5 VRAM.
 
-It works—just barely.
+It worked but just barely.
 
-The code in this repository was generated with the assistance of local large language models and then reviewed, modified, and improved by a human. I wanted to see how far I could get with this modest hardware.
+Again, more time passed. I made several drafts of the Liberty Bell slot machine in local LLM chat without a harness and got frustrated with local AI and the tiny models available for a lowly 8 GB of VRAM. (My day job truly spoiled me.) I shopped around, watched as the RAM shortage made both the new and used GPU markets go crazy, and decided that for learning LLM tools it was cheaper to subscribe than to buy a new or used GPU—or even a new PC.
+
+The code in this repository was generated with the assistance of local large language models and is now reviewed, modified, and improved by me, Google Antigravity, and a drive-by contributor. (Thanks, Higit!)
 
 ## Credits
 

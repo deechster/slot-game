@@ -115,6 +115,6 @@ src/liberty_bell/
 - [x] Wire `liberty_bell.__main__` and a `[project.scripts]` console entry point
 
 ### Phase 5: Open-Source Polish
-- [ ] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `ruff` and `pytest`
-- [ ] Update `README.md` *Getting Started* with usage examples
-- [ ] Tag `v0.1.0` release
+- [x] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `ruff` and `pytest`
+- [x] Update `README.md` *Getting Started* with usage examples
+- [x] Tag `v0.1.0` release
