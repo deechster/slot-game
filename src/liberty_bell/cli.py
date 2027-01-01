@@ -2,6 +2,7 @@
 
 import argparse
 import random
+import sys
 import time
 from collections.abc import Sequence
 
@@ -12,6 +13,7 @@ from liberty_bell.machine import (
     DEFAULT_STARTING_NICKELS,
     NICKEL_VALUE_CENTS,
     SYMBOL_DISPLAY,
+    THREE_OF_A_KIND_PAYOUTS,
     Symbol,
 )
 
@@ -35,8 +37,26 @@ def _format_dollars(nickels: int) -> str:
     return f"${(nickels * NICKEL_VALUE_CENTS) / 100:.2f}"
 
 
+def _stdout_supports_unicode() -> bool:
+    """Return True if sys.stdout can encode emojis, cent sign, and em-dash."""
+    encoding = getattr(sys.stdout, "encoding", None)
+    if not encoding:
+        return True
+    sample = "".join(SYMBOL_DISPLAY.values()) + "¢—"
+    try:
+        sample.encode(encoding)
+    except (LookupError, UnicodeEncodeError):
+        return False
+    return True
+
+
 def _positive_int(raw: str) -> int:
-    value = int(raw)
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            f"{raw!r} is not a positive integer"
+        ) from exc
     if value <= 0:
         raise argparse.ArgumentTypeError("must be a positive integer")
     return value
@@ -84,13 +104,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--plain",
         action="store_true",
-        help="Use plain ASCII symbol names instead of emojis.",
+        help="Use plain ASCII output instead of emojis and Unicode symbols.",
     )
     return parser
 
 
-def format_summary(summary: AnalysisSummary, title: str) -> str:
+def format_summary(
+    summary: AnalysisSummary,
+    title: str,
+    *,
+    plain: bool = False,
+) -> str:
     """Format an AnalysisSummary as a human-readable report."""
+    cent_suffix = " cents" if plain else "¢"
     lines = [
         "=" * TITLE_WIDTH,
         title,
@@ -99,11 +125,11 @@ def format_summary(summary: AnalysisSummary, title: str) -> str:
         f"Winning spins:    {summary.winning_spins:,} ({summary.hit_frequency:.2%})",
         (
             f"Total wagered:    {summary.total_wagered_nickels:,} nickels "
-            f"({summary.total_wagered_cents:,}¢)"
+            f"({summary.total_wagered_cents:,}{cent_suffix})"
         ),
         (
             f"Total won:        {summary.total_won_nickels:,} nickels "
-            f"({summary.total_won_cents:,}¢)"
+            f"({summary.total_won_cents:,}{cent_suffix})"
         ),
         f"RTP:              {summary.rtp:.2%}",
         f"House edge:       {summary.house_edge:.2%}",
@@ -157,13 +183,20 @@ def play_interactive(
     rng = random.Random(seed)
     session = SlotSession(starting_nickels=starting_nickels)
 
+    cent_suffix = " cents" if plain else "¢"
+    dash = "--" if plain else "—"
+    jackpot_payout = THREE_OF_A_KIND_PAYOUTS[Symbol.BELL]
+
     print("*" * TITLE_WIDTH)
     print("Charles Fey's 1899 Liberty Bell Slot Machine")
     print(
         f"Starting stake: {starting_nickels} nickels "
         f"({_format_dollars(starting_nickels)})"
     )
-    print(f"Bet per spin:   {BET_COST_NICKELS} nickel ({NICKEL_VALUE_CENTS}¢)")
+    print(
+        f"Bet per spin:   {BET_COST_NICKELS} nickel "
+        f"({NICKEL_VALUE_CENTS}{cent_suffix})"
+    )
     print("*" * TITLE_WIDTH)
 
     while session.can_spin():
@@ -187,21 +220,32 @@ def play_interactive(
 
         result = session.pull(rng)
         print("\nPulling the lever...")
+        interrupted = False
         for index, symbol in enumerate(result.symbols, start=1):
-            if not no_delay:
-                time.sleep(0.45)
+            if not no_delay and not interrupted:
+                try:
+                    time.sleep(0.45)
+                except KeyboardInterrupt:
+                    interrupted = True
             print(f"  Reel {index}: {_format_symbol(symbol, plain=plain)}")
 
         payout = result.payout
-        if payout.nickels == 20:
-            print(f"\n*** JACKPOT! {payout.label} — won {payout.nickels} nickels! ***")
+        if payout.nickels == jackpot_payout:
+            print(
+                f"\n*** JACKPOT! {payout.label} {dash} "
+                f"won {payout.nickels} nickels! ***"
+            )
         elif payout.nickels > 0:
-            print(f"\nWIN: {payout.label} — won {payout.nickels} nickels.")
+            print(f"\nWIN: {payout.label} {dash} won {payout.nickels} nickels.")
         else:
             print("\nNo win this spin. Better luck next time.")
 
+        if interrupted:
+            print("\nExiting game.")
+            break
+
     if not session.can_spin():
-        print("\nOut of nickels — game over!")
+        print(f"\nOut of nickels {dash} game over!")
 
     _print_session_summary(session)
     return 0
@@ -211,17 +255,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point for ``liberty-bell`` and ``python -m liberty_bell``."""
     parser = build_parser()
     args = parser.parse_args(argv)
+    use_plain = args.plain or not _stdout_supports_unicode()
 
     if args.analyze:
         summary = exact_analysis()
-        print(format_summary(summary, "Exact 1899 Liberty Bell Analysis (1,000 stops)"))
+        print(
+            format_summary(
+                summary,
+                "Exact 1899 Liberty Bell Analysis (1,000 stops)",
+                plain=use_plain,
+            )
+        )
         return 0
 
     if args.simulate is not None:
         summary = simulate_spins(args.simulate, seed=args.seed)
         exact = exact_analysis()
         title = f"Monte Carlo Simulation ({args.simulate:,} spins)"
-        print(format_summary(summary, title))
+        print(format_summary(summary, title, plain=use_plain))
         print()
         rtp_delta = summary.rtp - exact.rtp
         hit_delta = summary.hit_frequency - exact.hit_frequency
@@ -235,5 +286,5 @@ def main(argv: Sequence[str] | None = None) -> int:
         starting_nickels=args.stake,
         seed=args.seed,
         no_delay=args.no_delay,
-        plain=args.plain,
+        plain=use_plain,
     )

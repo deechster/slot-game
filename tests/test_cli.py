@@ -65,3 +65,66 @@ def test_cli_interactive_spin_and_quit(
     assert "You chose to walk away." in captured.out
     assert "Reel 1:" in captured.out
     assert "Reel 3:" in captured.out
+
+
+def test_cli_plain_mode_outputs_strict_ascii(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """--plain produces pure ASCII across --analyze and interactive modes."""
+    assert main(["--analyze", "--plain"]) == 0
+    analyze_out = capsys.readouterr().out
+    assert analyze_out.isascii()
+    assert "3,780 cents" in analyze_out
+
+    inputs = iter(["", "", "", "", "", "q"])
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(inputs))
+    assert main(["--stake", "5", "--seed", "42", "--no-delay", "--plain"]) == 0
+    play_out = capsys.readouterr().out
+    assert play_out.isascii()
+
+
+def test_cli_non_integer_positive_flag_gives_clean_error(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Non-integer --simulate/--stake values report a clear error without internals."""
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--simulate", "abc"])
+    assert exc_info.value.code != 0
+    err = capsys.readouterr().err
+    assert "_positive_int" not in err
+    assert "not a positive integer" in err
+
+
+def test_cli_ctrl_c_during_reel_delay_prints_summary(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """KeyboardInterrupt during reel sleep exits cleanly and prints final summary."""
+    inputs = iter([""])
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(inputs))
+
+    def interrupt_sleep(_seconds: float) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("liberty_bell.cli.time.sleep", interrupt_sleep)
+    exit_code = main(["--stake", "5", "--seed", "42", "--plain"])
+    out = capsys.readouterr().out
+
+    assert exit_code == 0
+    assert "Reel 3:" in out
+    assert "Exiting game." in out
+    assert "Spins played:  1" in out
+    assert "Final balance:" in out
+
+
+def test_cli_falls_back_to_ascii_when_stdout_encoding_is_ascii(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """When stdout cannot encode Unicode, CLI falls back to ASCII automatically."""
+    monkeypatch.setattr("liberty_bell.cli._stdout_supports_unicode", lambda: False)
+    assert main(["--analyze"]) == 0
+    out = capsys.readouterr().out
+    assert out.isascii()
+    assert "3,780 cents" in out
