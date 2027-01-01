@@ -117,4 +117,4 @@ src/liberty_bell/
 ### Phase 5: Open-Source Polish
 - [x] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `ruff` and `pytest`
 - [x] Update `README.md` *Getting Started* with usage examples
-- [ ] Tag `v0.1.0` release
+- [x] Tag `v0.1.0` release

@@ -54,9 +54,7 @@ def _positive_int(raw: str) -> int:
     try:
         value = int(raw)
     except ValueError as exc:
-        raise argparse.ArgumentTypeError(
-            f"{raw!r} is not a positive integer"
-        ) from exc
+        raise argparse.ArgumentTypeError(f"{raw!r} is not a positive integer") from exc
     if value <= 0:
         raise argparse.ArgumentTypeError("must be a positive integer")
     return value
@@ -194,8 +192,7 @@ def play_interactive(
         f"({_format_dollars(starting_nickels)})"
     )
     print(
-        f"Bet per spin:   {BET_COST_NICKELS} nickel "
-        f"({NICKEL_VALUE_CENTS}{cent_suffix})"
+        f"Bet per spin:   {BET_COST_NICKELS} nickel ({NICKEL_VALUE_CENTS}{cent_suffix})"
     )
     print("*" * TITLE_WIDTH)
 
