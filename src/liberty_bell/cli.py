@@ -37,17 +37,49 @@ def _format_dollars(nickels: int) -> str:
     return f"${(nickels * NICKEL_VALUE_CENTS) / 100:.2f}"
 
 
+UNICODE_SPARK_CHARS = "▁▂▃▄▅▆▇█"
+ASCII_SPARK_CHARS = "._-:=+*#"
+SPARKLINE_MAX_WIDTH = 40
+
+
 def _stdout_supports_unicode() -> bool:
-    """Return True if sys.stdout can encode emojis, cent sign, and em-dash."""
+    """Return True if sys.stdout can encode emojis, symbols, and sparklines."""
     encoding = getattr(sys.stdout, "encoding", None)
     if not encoding:
         return True
-    sample = "".join(SYMBOL_DISPLAY.values()) + "¢—"
+    sample = "".join(SYMBOL_DISPLAY.values()) + "¢—" + UNICODE_SPARK_CHARS
     try:
         sample.encode(encoding)
     except (LookupError, UnicodeEncodeError):
         return False
     return True
+
+
+def _format_sparkline(
+    values: Sequence[int],
+    *,
+    plain: bool = False,
+    max_width: int = SPARKLINE_MAX_WIDTH,
+) -> str:
+    """Render a compact single-line balance chart."""
+    if not values:
+        return ""
+
+    if len(values) > max_width:
+        step = (len(values) - 1) / (max_width - 1)
+        sampled = [values[round(i * step)] for i in range(max_width)]
+    else:
+        sampled = list(values)
+
+    chars = ASCII_SPARK_CHARS if plain else UNICODE_SPARK_CHARS
+    low = min(sampled)
+    high = max(sampled)
+    if high == low:
+        return chars[len(chars) // 2] * len(sampled)
+
+    span = high - low
+    last_idx = len(chars) - 1
+    return "".join(chars[round(((v - low) / span) * last_idx)] for v in sampled)
 
 
 def _positive_int(raw: str) -> int:
@@ -144,13 +176,27 @@ def format_summary(
     return "\n".join(lines)
 
 
-def _print_session_summary(session: SlotSession) -> None:
+def _print_session_summary(session: SlotSession, *, plain: bool = False) -> None:
+    dash = "--" if plain else "—"
+    exact = exact_analysis()
+
     print()
+    print("=" * TITLE_WIDTH)
+    print("End-of-Session Analytics")
     print("=" * TITLE_WIDTH)
     print(f"Spins played:  {session.spins_played}")
     print(
+        f"Walked in:     {session.starting_nickels} nickels "
+        f"({_format_dollars(session.starting_nickels)})"
+    )
+    turnover_text = (
+        f" ({session.turnover_multiple:.1f}x stake)"
+        if session.turnover_multiple is not None
+        else ""
+    )
+    print(
         f"Total wagered: {session.total_wagered_nickels} nickels "
-        f"({_format_dollars(session.total_wagered_nickels)})"
+        f"({_format_dollars(session.total_wagered_nickels)}){turnover_text}"
     )
     print(
         f"Total won:     {session.total_won_nickels} nickels "
@@ -167,6 +213,58 @@ def _print_session_summary(session: SlotSession) -> None:
         print(f"Result:        {net} nickels loss ({_format_dollars(abs(net))})")
     else:
         print("Result:        Broke even.")
+
+    if session.spins_played > 0:
+        print()
+        session_rtp = session.session_rtp or 0.0
+        rtp_delta = session_rtp - exact.rtp
+        print(
+            f"Session RTP:   {session_rtp:.1%} "
+            f"(expected: {exact.rtp:.1%}, delta: {rtp_delta:+.1%})"
+        )
+        expected_house_take = session.total_wagered_nickels * exact.house_edge
+        print(
+            f"House take:    {session.house_take_nickels} nickels "
+            f"({_format_dollars(session.house_take_nickels)}) | "
+            f"Expected: {expected_house_take:.1f} nickels "
+            f"(${(expected_house_take * NICKEL_VALUE_CENTS) / 100:.2f})"
+        )
+        hit_rate = session.hit_frequency or 0.0
+        print(
+            f"Winning spins: {session.winning_spins} / {session.spins_played} "
+            f"({hit_rate:.1%}, expected: {exact.hit_frequency:.1%})"
+        )
+        print(
+            f"Streaks:       longest win {session.longest_winning_streak} | "
+            f"longest loss {session.longest_losing_streak}"
+        )
+        peak_when = (
+            "start"
+            if session.peak_balance_spin == 0
+            else f"spin #{session.peak_balance_spin}"
+        )
+        print(
+            f"Peak balance:  {session.peak_balance_nickels} nickels "
+            f"({_format_dollars(session.peak_balance_nickels)}) at {peak_when} "
+            f"{dash} ended at {session.balance_nickels} "
+            f"({_format_dollars(session.balance_nickels)})"
+        )
+        if session.biggest_win_nickels > 0:
+            print(
+                f"Biggest win:   {session.biggest_win_nickels} nickels "
+                f"({session.biggest_win_label}) on spin #{session.biggest_win_spin}"
+            )
+        else:
+            print("Biggest win:   None")
+        if session.starting_nickels > 0:
+            expected_lifetime = session.starting_nickels / exact.house_edge
+            print(
+                f"Est. lifetime: ~{expected_lifetime:.0f} spins before broke "
+                f"at {exact.house_edge:.1%} house edge"
+            )
+        sparkline = _format_sparkline(session.balance_history, plain=plain)
+        print(f"Balance path:  {sparkline}")
+
     print("=" * TITLE_WIDTH)
 
 
@@ -196,6 +294,7 @@ def play_interactive(
     )
     print("*" * TITLE_WIDTH)
 
+    interrupted = False
     while session.can_spin():
         prompt = (
             f"\n[{session.balance_nickels} nickels left] "
@@ -204,6 +303,7 @@ def play_interactive(
         try:
             raw = input(prompt)
         except (EOFError, KeyboardInterrupt):
+            interrupted = True
             print("\nExiting game.")
             break
 
@@ -217,7 +317,6 @@ def play_interactive(
 
         result = session.pull(rng)
         print("\nPulling the lever...")
-        interrupted = False
         for index, symbol in enumerate(result.symbols, start=1):
             if not no_delay and not interrupted:
                 try:
@@ -241,10 +340,10 @@ def play_interactive(
             print("\nExiting game.")
             break
 
-    if not session.can_spin():
+    if not interrupted and not session.can_spin():
         print(f"\nOut of nickels {dash} game over!")
 
-    _print_session_summary(session)
+    _print_session_summary(session, plain=plain)
     return 0
 
 

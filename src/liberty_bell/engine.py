@@ -78,13 +78,50 @@ class SlotSession:
         self.starting_nickels = starting_nickels
         self.balance_nickels = starting_nickels
         self.spins_played = 0
+        self.winning_spins = 0
         self.total_wagered_nickels = 0
         self.total_won_nickels = 0
+        self.peak_balance_nickels = starting_nickels
+        self.peak_balance_spin = 0
+        self.current_winning_streak = 0
+        self.longest_winning_streak = 0
+        self.current_losing_streak = 0
+        self.longest_losing_streak = 0
+        self.biggest_win_nickels = 0
+        self.biggest_win_label = ""
+        self.biggest_win_spin = 0
+        self.balance_history: list[int] = [starting_nickels]
 
     @property
     def net_nickels(self) -> int:
         """Net gain or loss for the session in nickels."""
         return self.balance_nickels - self.starting_nickels
+
+    @property
+    def house_take_nickels(self) -> int:
+        """Actual amount retained by the house in nickels."""
+        return self.total_wagered_nickels - self.total_won_nickels
+
+    @property
+    def session_rtp(self) -> float | None:
+        """Actual return to player for this session, or None if no spins played."""
+        if self.total_wagered_nickels == 0:
+            return None
+        return self.total_won_nickels / self.total_wagered_nickels
+
+    @property
+    def hit_frequency(self) -> float | None:
+        """Actual winning-spin rate for this session, or None if no spins played."""
+        if self.spins_played == 0:
+            return None
+        return self.winning_spins / self.spins_played
+
+    @property
+    def turnover_multiple(self) -> float | None:
+        """Ratio of total wagered to starting stake, or None if stake is 0."""
+        if self.starting_nickels == 0:
+            return None
+        return self.total_wagered_nickels / self.starting_nickels
 
     def can_spin(self) -> bool:
         """Return True if the balance covers a single bet."""
@@ -102,6 +139,29 @@ class SlotSession:
         self.spins_played += 1
 
         result = spin(rng)
-        self.balance_nickels += result.payout.nickels
-        self.total_won_nickels += result.payout.nickels
+        payout = result.payout
+        self.balance_nickels += payout.nickels
+        self.total_won_nickels += payout.nickels
+        self.balance_history.append(self.balance_nickels)
+
+        if payout.nickels > 0:
+            self.winning_spins += 1
+            self.current_winning_streak += 1
+            self.current_losing_streak = 0
+            if self.current_winning_streak > self.longest_winning_streak:
+                self.longest_winning_streak = self.current_winning_streak
+            if payout.nickels > self.biggest_win_nickels:
+                self.biggest_win_nickels = payout.nickels
+                self.biggest_win_label = payout.label
+                self.biggest_win_spin = self.spins_played
+        else:
+            self.current_losing_streak += 1
+            self.current_winning_streak = 0
+            if self.current_losing_streak > self.longest_losing_streak:
+                self.longest_losing_streak = self.current_losing_streak
+
+        if self.balance_nickels > self.peak_balance_nickels:
+            self.peak_balance_nickels = self.balance_nickels
+            self.peak_balance_spin = self.spins_played
+
         return result

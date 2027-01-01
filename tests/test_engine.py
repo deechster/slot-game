@@ -145,5 +145,39 @@ def test_slot_session_rejects_negative_start_and_broke_pull() -> None:
 
     empty = SlotSession(starting_nickels=0)
     assert not empty.can_spin()
+    assert empty.session_rtp is None
+    assert empty.hit_frequency is None
+    assert empty.turnover_multiple is None
     with pytest.raises(ValueError, match="Insufficient balance"):
         empty.pull()
+
+
+def test_slot_session_tracks_extended_analytics() -> None:
+    """SlotSession tracks streaks, peak balance, biggest win, and history."""
+    session = SlotSession(starting_nickels=20)
+    rng = random.Random(42)
+
+    results = [session.pull(rng) for _ in range(15)]
+    expected_wins = sum(1 for r in results if r.payout.nickels > 0)
+    expected_won = sum(r.payout.nickels for r in results)
+
+    assert session.winning_spins == expected_wins
+    assert session.total_won_nickels == expected_won
+    assert session.house_take_nickels == 15 - expected_won
+    assert session.session_rtp == pytest.approx(expected_won / 15)
+    assert session.hit_frequency == pytest.approx(expected_wins / 15)
+    assert session.turnover_multiple == pytest.approx(15 / 20)
+    assert len(session.balance_history) == 16
+    assert session.balance_history[0] == 20
+    assert session.balance_history[-1] == session.balance_nickels
+    assert session.peak_balance_nickels == max(session.balance_history)
+    assert session.peak_balance_nickels >= 20
+    assert session.longest_losing_streak >= session.current_losing_streak
+    assert session.longest_winning_streak >= session.current_winning_streak
+    if expected_wins > 0:
+        assert session.biggest_win_nickels == max(r.payout.nickels for r in results)
+        assert session.biggest_win_spin >= 1
+        assert session.biggest_win_label != ""
+    else:
+        assert session.biggest_win_nickels == 0
+        assert session.biggest_win_spin == 0

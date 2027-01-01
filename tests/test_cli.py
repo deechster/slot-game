@@ -128,3 +128,42 @@ def test_cli_falls_back_to_ascii_when_stdout_encoding_is_ascii(
     out = capsys.readouterr().out
     assert out.isascii()
     assert "3,780 cents" in out
+
+
+def test_cli_end_of_session_analytics_output(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Interactive summary displays house-edge analytics and ASCII sparkline."""
+    inputs = iter([""] * 10 + ["q"])
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(inputs))
+
+    exit_code = main(["--stake", "20", "--seed", "42", "--no-delay", "--plain"])
+    out = capsys.readouterr().out
+
+    assert exit_code == 0
+    assert out.isascii()
+    assert "End-of-Session Analytics" in out
+    assert "Session RTP:" in out
+    assert "House take:" in out
+    assert "Winning spins:" in out
+    assert "Streaks:" in out
+    assert "Peak balance:" in out
+    assert "Biggest win:" in out
+    assert "Est. lifetime:" in out
+    assert "Balance path:" in out
+
+
+def test_format_sparkline_handles_unicode_ascii_flat_and_downsampling() -> None:
+    """_format_sparkline handles plain, Unicode, flat, and long histories."""
+    from liberty_bell.cli import _format_sparkline
+
+    unicode_chart = _format_sparkline([10, 20, 15, 0], plain=False)
+    ascii_chart = _format_sparkline([10, 20, 15, 0], plain=True)
+    assert len(unicode_chart) == 4
+    assert ascii_chart.isascii()
+    assert len(ascii_chart) == 4
+
+    assert len(_format_sparkline([20, 20, 20], plain=True)) == 3
+    assert len(_format_sparkline(list(range(100)), plain=True, max_width=40)) == 40
+    assert _format_sparkline([], plain=True) == ""
