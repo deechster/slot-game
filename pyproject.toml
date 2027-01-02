@@ -20,6 +20,7 @@ liberty-bell = "liberty_bell.cli:main"
 
 [dependency-groups]
 dev = [
+    "pyright[nodejs]>=1.1",
     "pytest>=8.0",
     "ruff>=0.9",
 ]
@@ -37,3 +38,8 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"

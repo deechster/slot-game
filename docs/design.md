@@ -114,7 +114,27 @@ src/liberty_bell/
 - [x] Add `--analyze` and `--simulate N` (plus optional `--seed`) flags with `argparse`
 - [x] Wire `liberty_bell.__main__` and a `[project.scripts]` console entry point
 
-### Phase 5: Open-Source Polish
+### Phase 5: Open-Source Polish (`v0.1.0`–`v0.1.1`)
 - [x] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `ruff` and `pytest`
 - [x] Update `README.md` *Getting Started* with usage examples
-- [x] Tag `v0.1.0` release
+- [x] Tag `v0.1.0` / `v0.1.1` releases
+
+### Phase 6: End-of-Session House-Edge Analytics (`v0.2.0`)
+- [x] Track peak balance, streaks, biggest win, winning spins, and balance history in `SlotSession`
+- [x] Display session RTP vs. expected RTP, house take, turnover multiple, estimated bankroll lifetime, and balance sparkline (Unicode with `--plain` ASCII fallback)
+- [x] Switch `__version__` to `importlib.metadata.version("liberty-bell")`
+
+### Phase 7: Tooling & Cleanup
+- [x] Add `pyright` static type checking to `dev` dependencies and GitHub Actions CI
+- [x] Add `CHANGELOG.md` and bring `docs/design.md` up to date
+
+### Phase 8: SQLite Persistence Backend (`v0.3.0`, planned)
+- [ ] Add `src/liberty_bell/storage.py` using stdlib `sqlite3` (zero new runtime dependencies)
+- [ ] Schema tables: `players`, `sessions`, `spins`, `simulations` (with `PRAGMA foreign_keys = ON` and `PRAGMA user_version`)
+- [ ] Opt-in persistence via `--player` / `--db` (default path in XDG data dir; `:memory:` for tests)
+- [ ] Analytics queries supporting both CLI and future TUI (`get_player_stats`, `get_global_stats`, session history)
+
+### Phase 9: Textual TUI Front End (`v0.4.0`, planned)
+- [ ] Add optional `[tui]` extra in `pyproject.toml` (`textual`) and `liberty-bell-tui` entry point
+- [ ] Keep base `liberty-bell` CLI zero-dependency
+- [ ] Interactive single-keystroke spin, animated reels, live bankroll/RTP panel, and SQLite-backed session history
